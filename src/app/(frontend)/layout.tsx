@@ -9,6 +9,9 @@ import {
 } from "@/lib/make-site-settings"
 import "./styles.css"
 
+// Pages read live data (grades, calendar, news…). Render on request: the database is not reachable while the image is being built.
+export const dynamic = "force-dynamic"
+
 const defaultTitle = "Prestwich Street Primary School"
 const title = makeSiteSettings.title ?? defaultTitle
 const description =
