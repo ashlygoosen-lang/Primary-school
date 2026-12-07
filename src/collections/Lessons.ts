@@ -70,7 +70,7 @@ export const Lessons: CollectionConfig = {
         // decision → tell the teacher
         if (previousDoc && doc.approvalStatus !== previousDoc.approvalStatus && doc.approvalStatus !== 'pending' && school != null)
           await notify(req.payload, { school, recipients: [idOf(doc.teacher)], type: 'lesson', title: `Lesson ${doc.approvalStatus}: ${doc.title}`, body: doc.reviewNote ?? undefined, link: `/portal/lessons/${doc.id}` })
-        await notifyIfVisible(req.payload, doc)
+        await notifyIfVisible(req.payload, doc, req)
         return doc
       },
     ],
@@ -114,10 +114,11 @@ export const Lessons: CollectionConfig = {
 }
 
 /** Notify the class exactly once, the moment a lesson becomes visible to learners. */
-export async function notifyIfVisible(payload: import('payload').Payload, doc: Record<string, any>) { // eslint-disable-line @typescript-eslint/no-explicit-any
+export async function notifyIfVisible(payload: import('payload').Payload, doc: Record<string, any>, req?: import('payload').PayloadRequest) { // eslint-disable-line @typescript-eslint/no-explicit-any
   if (doc.notified || doc.status !== 'ready' || doc.approvalStatus !== 'approved' || doc.publishStatus !== 'published') return
   if (doc.publishAt && new Date(doc.publishAt).getTime() > Date.now()) return
   const school = idOf(doc.school); if (school == null) return
-  await payload.update({ collection: 'lessons', id: doc.id, overrideAccess: true, data: { notified: true } as never, context: { skipLessonNotify: true, skipAudit: true } })
+  // When called from a hook, the parent UPDATE holds a lock on this row: the nested write must share its transaction (req) or Postgres deadlocks.
+  await payload.update({ collection: 'lessons', id: doc.id, overrideAccess: true, data: { notified: true } as never, context: { skipLessonNotify: true, skipAudit: true }, ...(req ? { req } : {}) })
   for (const c of (doc.classes ?? []) as unknown[]) await notifyClass(payload, idOf(c), school, { type: 'lesson', title: `New recorded lesson: ${doc.title}`, body: doc.topic ?? undefined, link: `/portal/lessons/${doc.id}` })
 }
