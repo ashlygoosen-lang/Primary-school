@@ -1,0 +1,72 @@
+{
+  "name": "figma-make-app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" next dev --port ${PORT:-3000} --hostname ${FIGMA_DEV_SERVER_HOST:-0.0.0.0}",
+    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload build",
+    "start": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" next start",
+    "format": "oxfmt",
+    "generate:importmap": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:importmap",
+    "generate:types": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:types",
+    "payload": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload",
+    "seed": "payload run scripts/seed.ts",
+    "test:access": "payload run scripts/test-access.ts",
+    "test:e2e": "python3 scripts/e2e.py",
+    "test:onboarding": "python3 scripts/e2e-registration.py",
+    "test:live": "python3 scripts/e2e-live.py",
+    "dev:livekit": "bash scripts/dev-livekit.sh",
+    "worker": "payload run scripts/worker.ts",
+    "storage:init": "payload run scripts/init-storage.ts",
+    "test:lessons": "python3 scripts/e2e-lessons.py",
+    "test:assessments": "bash scripts/run-assessments-phase.sh a && bash scripts/run-assessments-phase.sh b"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/s3-request-presigner": "^3.1185.0",
+    "@livekit/components-react": "^2.9.26",
+    "@livekit/components-styles": "^1.2.0",
+    "@payloadcms/db-postgres": "4.0.0-beta.11",
+    "@payloadcms/db-sqlite": "4.0.0-beta.11",
+    "@payloadcms/figma": "1.0.0-beta.4",
+    "@payloadcms/next": "4.0.0-beta.11",
+    "@payloadcms/plugin-cloud-storage": "4.0.0-beta.11",
+    "@payloadcms/plugin-mcp": "4.0.0-beta.11",
+    "@payloadcms/richtext-lexical": "4.0.0-beta.11",
+    "@payloadcms/translations": "4.0.0-beta.11",
+    "@payloadcms/ui": "4.0.0-beta.11",
+    "graphql": "^16.8.1",
+    "hls.js": "^1.7.4",
+    "html-react-parser": "^5.2.10",
+    "jose": "^6.3.0",
+    "livekit-client": "^2.26.2",
+    "livekit-server-sdk": "^2.20.1",
+    "monaco-editor": "0.55.1",
+    "next": "16.4.6",
+    "payload": "4.0.0-beta.11",
+    "pdf-lib": "^1.17.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "24.12.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "oxfmt": "^0.73.0",
+    "postcss": "^8.5.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "pnpm": "^9 || ^10 || ^11"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "unrs-resolver"
+    ]
+  }
+}

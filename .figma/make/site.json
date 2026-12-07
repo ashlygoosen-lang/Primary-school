@@ -1,0 +1,10 @@
+{
+  "description": "A modern school website that helps students, parents, and staff explore programs, access school updates, and connect with the school community.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
