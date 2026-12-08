@@ -15,7 +15,6 @@ import { gradeData } from '../src/lib/school-data'
 const env = (k: string) => (process.env[k] ?? '').trim()
 const adminEmail = env('BOOTSTRAP_ADMIN_EMAIL').toLowerCase()
 if (!adminEmail) { console.log('[bootstrap] BOOTSTRAP_ADMIN_EMAIL not set – nothing to do.'); process.exit(0) }
-if (env('BOOTSTRAP_ADMIN_PASSWORD').length < 12) { console.error('[bootstrap] BOOTSTRAP_ADMIN_PASSWORD must be at least 12 characters.'); process.exit(1) }
 
 const payload = await getPayload({ config: await config })
 const ctx = { seeding: true, skipAudit: true, skipNotify: true }
@@ -30,10 +29,13 @@ const schoolName = env('BOOTSTRAP_SCHOOL') || 'Prestwich Street Primary School'
 const slug = schoolName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const school = await ensure<{ id: string | number }>('schools', { slug: { equals: slug } }, { name: schoolName, status: 'active', province: env('BOOTSTRAP_PROVINCE') || 'Western Cape' }, `school "${schoolName}"`)
 
+// The temporary password is only needed to CREATE an account. After first login delete it from the environment; the app keeps starting.
+const exists = async (email: string) => (await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1, depth: 0, overrideAccess: true })).totalDocs > 0
+if (!(await exists(adminEmail)) && env('BOOTSTRAP_ADMIN_PASSWORD').length < 12) { console.error('[bootstrap] BOOTSTRAP_ADMIN_PASSWORD (12+ characters) is required to create the first administrator.'); process.exit(1) }
 await ensure('users', { email: { equals: adminEmail } }, { email: adminEmail, fullName: env('BOOTSTRAP_ADMIN_NAME') || 'Platform Administrator', roles: ['super-admin'], password: env('BOOTSTRAP_ADMIN_PASSWORD'), status: 'active', mustChangePassword: true }, `super admin ${adminEmail}`)
 const pe = env('BOOTSTRAP_PRINCIPAL_EMAIL').toLowerCase()
 if (pe) {
-  if (env('BOOTSTRAP_PRINCIPAL_PASSWORD').length < 12) { console.error('[bootstrap] BOOTSTRAP_PRINCIPAL_PASSWORD must be at least 12 characters.'); process.exit(1) }
+  if (!(await exists(pe)) && env('BOOTSTRAP_PRINCIPAL_PASSWORD').length < 12) { console.error('[bootstrap] BOOTSTRAP_PRINCIPAL_PASSWORD must be at least 12 characters.'); process.exit(1) }
   await ensure('users', { email: { equals: pe } }, { email: pe, fullName: env('BOOTSTRAP_PRINCIPAL_NAME') || 'School Principal', roles: ['principal'], password: env('BOOTSTRAP_PRINCIPAL_PASSWORD'), status: 'active', school: school.id, mustChangePassword: true }, `principal ${pe}`)
 }
 for (const g of gradeData) {
