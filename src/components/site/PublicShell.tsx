@@ -35,7 +35,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         </div>
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-5 px-5 py-3 lg:px-10">
           <Link href="/" aria-label="Prestwich Street Primary School home">
-            <Image alt="Prestwich Street Primary School" className="h-auto w-[240px] object-contain sm:w-[330px]" height={254} loading="eager" src="/prestwich-school-brand.png" unoptimized width={960} />
+            <Image alt="Prestwich Street Primary School" className="h-auto w-[240px] object-contain sm:w-[330px]" height={180} loading="eager" src="/prestwich-school-brand.png" unoptimized width={681} />
           </Link>
           <nav aria-label="Main navigation" className="site-nav hidden items-center gap-6 xl:flex">
             <div className="nav-dropdown relative">
@@ -79,7 +79,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <footer className="bg-[#dceef5] text-[#082f55]">
         <div className="mx-auto grid max-w-[1260px] gap-12 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_.8fr_.8fr_1fr] lg:px-10">
           <div>
-            <Image alt="Prestwich Street Primary School" className="h-auto w-[260px]" height={254} src="/prestwich-school-brand.png" unoptimized width={960} />
+            <Image alt="Prestwich Street Primary School" className="h-auto w-[260px]" height={180} src="/prestwich-school-brand.png" unoptimized width={681} />
             <p className="mt-6 max-w-sm text-sm leading-6 text-[#52697f]">Building a foundation for a brighter future through quality South African primary education.</p>
           </div>
           <FooterLinks title="Explore" links={[['About us', '/about'], ['Academics', '/academics'], ['Sports', '/sports'], ['News', '/news'], ['Admissions', '/admissions']]} />
